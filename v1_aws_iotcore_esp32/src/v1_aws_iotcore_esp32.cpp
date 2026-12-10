@@ -73,7 +73,7 @@ volatile bool buttonInterrupt = false;
 volatile uint32_t lastInterruptTime = 0;
 
 bool termostat = false;
-long setTemperature = 0;
+long setTemperature = 24;
 long timeAllowedOverTempLimit = 120000;
 long timeAllowedUnderTempLimit = 120000;
 
@@ -189,7 +189,7 @@ void setShadows(JsonDocument doc)
     Serial.println(timeAllowedOverTempLimit);
 
     // Säkerhetskoll om toInt() misslyckas (ger 0)
-    if (timeAllowedOverTempLimit <= 0.5) // todo > room temperature ?
+    if (timeAllowedOverTempLimit <= 30000) // todo > room temperature ?
     {
       timeAllowedOverTempLimit = DEFAULT_TIME_ALLOWED_OVER_TEMPLIMIT;
     }
@@ -316,7 +316,7 @@ void messageHandler(String &topic, String &payload)
       Serial.println(tempMarginal);
 
       // Säkerhetskoll om toInt() misslyckas (ger 0)
-      if (tempMarginal <= 0) // todo > room temperature ?
+      if (tempMarginal < 0) // todo > room temperature ?
       {
         tempMarginal = DEFAULT_TEMP_MARGINAL;
       }
@@ -337,11 +337,11 @@ void messageHandler(String &topic, String &payload)
       Serial.println(timeAllowedOverTempLimit);
 
       // Säkerhetskoll om toInt() misslyckas (ger 0)
-      if (timeAllowedOverTempLimit <= 0.5) // todo > room temperature ?
+      if (timeAllowedOverTempLimit < 30000) // todo > room temperature ?
       {
         timeAllowedOverTempLimit = DEFAULT_TIME_ALLOWED_OVER_TEMPLIMIT;
       }
-      sendShadowReported(-1. - 1, -1, -1, -1, -1, timeAllowedOverTempLimit);
+      sendShadowReported(-1, -1, -1, -1, -1, -1, timeAllowedOverTempLimit);
     }
     else if (timeAllowedOverTempLimit <= 0)
     {
@@ -357,7 +357,7 @@ void messageHandler(String &topic, String &payload)
       Serial.println(timeAllowedUnderTempLimit);
 
       // Säkerhetskoll om toInt() misslyckas (ger 0)
-      if (timeAllowedUnderTempLimit <= 60000) // todo > room temperature ?
+      if (timeAllowedUnderTempLimit < 30000) // todo > room temperature ?
       {
         timeAllowedUnderTempLimit = DEFAULT_TIME_ALLOWED_UNDER_TEMPLIMIT;
       }
@@ -486,7 +486,7 @@ void messageHandler(String &topic, String &payload)
       Serial.println(timeAllowedUnderTempLimit);
 
       // Säkerhetskoll om toInt() misslyckas (ger 0)
-      if (timeAllowedUnderTempLimit <= 60000) // todo > room temperature ?
+      if (timeAllowedUnderTempLimit <= 30000) // todo > room temperature ?
       {
         timeAllowedUnderTempLimit = DEFAULT_TIME_ALLOWED_OVER_TEMPLIMIT;
       }
@@ -861,15 +861,15 @@ bool sendTelemetry(SensorData &data)
   float temperature = dht.readTemperature();
   float humidity = dht.readHumidity();
 
-  data.humidity = temperature;
-  data.temperature = temperature;
-
   // Check if sensor readings are valid
   if (isnan(temperature) || isnan(humidity))
   {
     Serial.println("ERROR: Failed to read DHT11!");
     return false;
   }
+
+  data.humidity = temperature;
+  data.temperature = temperature;
 
   Serial.print("Temperature: ");
   Serial.println(temperature);
@@ -1027,18 +1027,21 @@ void loop()
       maintainConnection();
     }
   }
-  // FÖR LÅG TEMPERATUR
+
   if (data.temperature < (setTemperature - tempMarginal))
   {
+    // --- FÖR LÅG TEMPERATUR ---
+    timeAtToHighTemp = 0; // Nollställ hög-timern
+
     if (timeAtToLowTemp == 0)
     {
-      timeAtToLowTemp = millis(); // Starta timern
+      timeAtToLowTemp = millis();
     }
     else if (millis() - timeAtToLowTemp > timeAllowedUnderTempLimit)
     {
       sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
       timeAtToLowTemp = millis();
-      alarmSent = true; // Starta om timern för nästa alarm
+      alarmSent = true;
     }
 
     if (!termostat)
@@ -1047,28 +1050,20 @@ void loop()
       termostat = true;
     }
   }
-  else
+  else if (data.temperature > (setTemperature + tempMarginal))
   {
-    timeAtToLowTemp = 0; // Återställ när tempen är okej
-    if (alarmSent)       // Skicka BARA om ett alarm faktiskt har skickats!
-    {
-      sendShadowReported(-1, -1, -1, -1, 0);
-      alarmSent = false; // Markera att vi nu har återställt det
-    }
-  }
+    // --- FÖR HÖG TEMPERATUR ---
+    timeAtToLowTemp = 0; // Nollställ låg-timern
 
-  // FÖR HÖG TEMPERATUR
-  if (data.temperature > (setTemperature + tempMarginal))
-  {
     if (timeAtToHighTemp == 0)
     {
-      timeAtToHighTemp = millis(); // Starta timern
+      timeAtToHighTemp = millis();
     }
     else if (millis() - timeAtToHighTemp > timeAllowedOverTempLimit)
     {
       sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
       timeAtToHighTemp = millis();
-      alarmSent = true; // Starta om timern för nästa alarm
+      alarmSent = true;
     }
 
     if (termostat)
@@ -1079,13 +1074,76 @@ void loop()
   }
   else
   {
-    timeAtToHighTemp = 0; // Återställ när tempen är okej
-    if (alarmSent)        // Skicka BARA om ett alarm faktiskt har skickats!
+    // --- NORMAL TEMPERATUR (mellan gränserna) ---
+    timeAtToLowTemp = 0;
+    timeAtToHighTemp = 0;
+
+    if (alarmSent)
     {
-      sendShadowReported(-1, -1, -1, -1, 0);
-      alarmSent = false; // Markera att vi nu har återställt det
+      sendShadowReported(-1, -1, -1, -1, 0); // Återställ alarm ENDAST när tempen är normal
+      alarmSent = false;
     }
   }
+
+  // // FÖR LÅG TEMPERATUR
+  // if (data.temperature < (setTemperature - tempMarginal))
+  // {
+  //   if (timeAtToLowTemp == 0)
+  //   {
+  //     timeAtToLowTemp = millis(); // Starta timern
+  //   }
+  //   else if (millis() - timeAtToLowTemp > timeAllowedUnderTempLimit)
+  //   {
+  //     sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
+  //     timeAtToLowTemp = millis();
+  //     alarmSent = true; // Starta om timern för nästa alarm
+  //   }
+
+  //   if (!termostat)
+  //   {
+  //     digitalWrite(PIN_8, HIGH);
+  //     termostat = true;
+  //   }
+  // }
+  // else
+  // {
+  //   timeAtToLowTemp = 0; // Återställ när tempen är okej
+  //   if (alarmSent)       // Skicka BARA om ett alarm faktiskt har skickats!
+  //   {
+  //     sendShadowReported(-1, -1, -1, -1, 0);
+  //     alarmSent = false; // Markera att vi nu har återställt det
+  //   }
+  // }
+
+  // // FÖR HÖG TEMPERATUR
+  // if (data.temperature > (setTemperature + tempMarginal))
+  // {
+  //   if (timeAtToHighTemp == 0)
+  //   {
+  //     timeAtToHighTemp = millis(); // Starta timern
+  //   }
+  //   else if (millis() - timeAtToHighTemp > timeAllowedOverTempLimit)
+  //   {
+  //     sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
+  //     timeAtToHighTemp = millis();
+  //     alarmSent = true; // Starta om timern för nästa alarm
+  //   }
+
+  //   if (termostat)
+  //   {
+  //     digitalWrite(PIN_8, LOW);
+  //     termostat = false;
+  //   }
+  // }
+  // else
+  // {
+  //   timeAtToHighTemp = 0; // Återställ när tempen är okej
+  //   if (alarmSent)        // Skicka BARA om ett alarm faktiskt har skickats!
+  //   {
+  //     sendShadowReported(-1, -1, -1, -1, 0);
+  //     alarmSent = false; // Markera att vi nu har återställt det
+  //   }
+  // }
 
   // if (isHigh)
   // {
