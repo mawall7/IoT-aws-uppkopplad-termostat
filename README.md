@@ -4,4 +4,56 @@ styrning av SetTemp)
 
 Arkitektur: 
 
-ESP32 ➔AWS IoT Topic ➔ IoT Rule ➔ Lambda / AppSync ➔ DynamoDB (Telemetry) ➔ React-grafen
+<img width="1344" height="756" alt="share2909115664966156865" src="https://github.com/user-attachments/assets/d97a46fa-60b7-41af-ae26-0d940c480fa2" />
+
+Kommentarer:
+
+Beskrivning av fördelar med implemetationer av följande.
+
+Vissa förbättringar kan göras: 
+
+Se till så att man även kan skicka och ändra intevall för skickad temp från. I första versionen kan man bara ändra det direkt i aws
+ classic shadow state desired. 
+
+-Pushnotis till discord för alarm - temperaturen är konstant över/under setTemp under en max tid 
+
+En notis skickas från Lambda via IoT Core i aws till discordserver: Mitt-IoT-aws-Project på kanalen #general :
+(ESP32Larm): https://discord.com/api/webhooks/1580475855665102868/NYfx9JbSY27w9ZrPCPWWy0tyEmFYmWb4VBbhtlKUNzZwMyMHJPxN-1g2HAGvGO1YrHGF
+
+test gjort i aws: publish via testclient på topic $aws/things/E8F60AC06420/shadow/update -> 
+->Discord #general:
+ESP32Larm
+APP
+ — 8:03 AM
+🚨 ALARM! Temperaturen är utanför gränsvärdet: 26.5 °C
+
+TODO: obs nu skickas larmet såfort tidsgränsen uppnåtts och temperaturen under den tiden varit för hög eller låg
+vilket innebär att vid uppstart då uppvärmning av boxen tar längre tid många alarm kommer att skickas. En knapp skulle
+för att avaktivera alarmet skulle kunna implemeteras. Dock klarar Discord att ta emot ca 30 meddelanden / minut.   
+
+Valt alernativ är för näsrvarnde A, men, ToDo skulle vara B och flytta inställning av maxtiden för alarmet till AWS.P
+Alternativ	
+A. ESP32 håller koll på tiden lokalt. När avvikelsen (±0,5 °C) varat i X minuter skickar den alarm: true till Shadow.
+skickar då alarm true till shadow reported.
+IoT Rule triggar Lambda direkt.	Genom att prenumerera på shadow/update/documents får IoT Regeln tilgång till både nuvarande (previous)
+och nuvarande (current) tillstånd i Device Shadow. Regeln kan då trigga när false ändras till true.  Fördel: Inga extra AWS-tjänster behövs. 
+såfort ett meddeland publiceras till shadow/update så kommer IoT Core automatiskt att publicera vidare meddelande på shadow/update/documents. Billigast.
+
+Nackdel: Kräver uppdatering av C++-kod om du vill ändra tidsgränsen. OBS att ett init värde måste skickas vid startup till Shadow som sätter alarm : false
+då det annars är NULL. 
+
+B. Flytta logiken till AWS (Mest flexibelt) ESP32 skickar bara rådata (temperatur). En IoT Rule jämför med Shadow och anropar Lambda vid avvikelse. Lambda sparar en tidsstämpel (t.ex. i DynamoDB) och larmar först när tiden gått ut.	Fördel: Lätt att ändra gränser i molnet utan att röra ESP32.
+Nackdel: Mer kod och fler AWS-tjänster att koppla ihop.
+
+
+- Ändra SetTemp via Amplify
+görs via en function i App.tsx updateShadowSetTemp som gör en fetch till aws Lambda function
+function URL : https://v6ttupcrqrn3ekwsdobpplfhra0ybedx.lambda-url.eu-north-1.on.aws/
+
+Lambda funktionen(pythonkod) uppdaterar då när den triggas Shadow desired för SetTemp.
+
+TODO: För testning är origin för Lambda funktionen iställd på allow * för Configure cross-origin resource sharing (CORS) 
+Bör bytas ut mot amplify appens URL för att hindra access varifrån som helst!    
+
+
+
