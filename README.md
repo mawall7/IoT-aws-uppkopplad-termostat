@@ -6,6 +6,9 @@ Arkitektur:
 
 <img width="1344" height="756" alt="share2909115664966156865" src="https://github.com/user-attachments/assets/d97a46fa-60b7-41af-ae26-0d940c480fa2" />
 
+OBS IoT Core via mqtmessages triggar DynamoDb att lagra temp data - genom en Rule som lagrar data med partidion key(device id) och
+SortKey(TimeStamp). Detsamma gäller Alarm som också skickas via ESP32 firmware när temperaturen överstiger eller understiger setTemp under en tidsgräns för det (timeAllowedUnderTempLimit).
+
 Kommentarer:
 
 Beskrivning av fördelar med implemetationer av följande.
