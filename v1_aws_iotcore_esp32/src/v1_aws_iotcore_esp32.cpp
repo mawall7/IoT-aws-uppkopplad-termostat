@@ -77,11 +77,15 @@ long setTemperature = 0;
 long timeAllowedOverTempLimit = 120000;
 long timeAllowedUnderTempLimit = 120000;
 
+bool alarmSent = false;
+
 struct SensorData
 {
   float temperature;
   float humidity;
 };
+
+SensorData data;
 
 void IRAM_ATTR buttonISR()
 {
@@ -638,6 +642,7 @@ void subscribeTopics()
     delay(100);
   }
   client.publish(AWS_IOT_PUBLISH_SHADOW, "{}");
+  sendShadowReported(-1, -1, -1, -1, alarm_state); // init
 }
 
 // Establishes connection to AWS IoT Core via WiFi and MQTT
@@ -747,6 +752,7 @@ void connectAWS()
   Serial.println("MQTT connected successfully!");
 
   subscribeTopics();
+  // sendShadowReported(-1, -1, -1, -1, alarm_state);
 
   // // Prepare downlink topic
   // char topic[64];
@@ -945,7 +951,6 @@ void setup()
 // Arduino main loop - runs continuously
 void loop()
 {
-  SensorData data;
 
   client.loop();
   // knapp millis check
@@ -1032,7 +1037,8 @@ void loop()
     else if (millis() - timeAtToLowTemp > timeAllowedUnderTempLimit)
     {
       sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
-      timeAtToLowTemp = millis();            // Starta om timern för nästa alarm
+      timeAtToLowTemp = millis();
+      alarmSent = true; // Starta om timern för nästa alarm
     }
 
     if (!termostat)
@@ -1044,6 +1050,11 @@ void loop()
   else
   {
     timeAtToLowTemp = 0; // Återställ när tempen är okej
+    if (alarmSent)       // Skicka BARA om ett alarm faktiskt har skickats!
+    {
+      sendShadowReported(-1, -1, -1, -1, 0);
+      alarmSent = false; // Markera att vi nu har återställt det
+    }
   }
 
   // FÖR HÖG TEMPERATUR
@@ -1056,7 +1067,8 @@ void loop()
     else if (millis() - timeAtToHighTemp > timeAllowedOverTempLimit)
     {
       sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
-      timeAtToHighTemp = millis();           // Starta om timern för nästa alarm
+      timeAtToHighTemp = millis();
+      alarmSent = true; // Starta om timern för nästa alarm
     }
 
     if (termostat)
@@ -1068,6 +1080,11 @@ void loop()
   else
   {
     timeAtToHighTemp = 0; // Återställ när tempen är okej
+    if (alarmSent)        // Skicka BARA om ett alarm faktiskt har skickats!
+    {
+      sendShadowReported(-1, -1, -1, -1, 0);
+      alarmSent = false; // Markera att vi nu har återställt det
+    }
   }
 
   // if (isHigh)
