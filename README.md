@@ -42,8 +42,8 @@ Se till så att man även kan skicka och ändra intevall för skickad temp från
 
 -Alarm och Pushnotis till discord vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed) 
 
-En notis skickas från Lambda via IoT Core i aws till discordserver: Mitt-IoT-aws-Project på kanalen #general :
-(ESP32Larm): https://discord.com/api/webhooks/1580475855665102868/NYfx9JbSY27w9ZrPCPWWy0tyEmFYmWb4VBbhtlKUNzZwMyMHJPxN-1g2HAGvGO1YrHGF
+En notis skickas från Lambda via IoT Core i aws till ett discordserver url: Mitt-IoT-aws-Project på kanalen #general :
+(ESP32Larm): https://discord.com/api/webhooks/...
 
 test gjort i aws: publish via testclient på topic $aws/things/E8F60AC06420/shadow/update -> 
 ->Discord #general:
