@@ -8,7 +8,8 @@ Temperatur setpoint (SetTemp) kan sättas via en webapplikation (React/Amplify) 
 
 Arkitektur: 
 
-<img width="1344" height="756" alt="image_4b5f8251" src="https://github.com/user-attachments/assets/04f9feae-b414-46a3-a8b4-e3f888b105a0" />
+<img width="1344" height="756" alt="image_75ec493f" src="https://github.com/user-attachments/assets/15f5c67b-d22c-4d0c-91e6-798d0258ba52" />
+
 
 
 Fördelar med arkitekturen : 
