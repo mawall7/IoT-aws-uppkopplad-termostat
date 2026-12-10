@@ -37,7 +37,7 @@ Vissa förbättringar kan göras:
 Se till så att man även kan skicka och ändra intevall för skickad temp från. I första versionen kan man bara ändra det direkt i aws
  classic shadow state desired. 
 
--Pushnotis till discord för alarm - temperaturen är konstant över/under setTemp under en max tid 
+-Alarm och Pushnotis till discord vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed) 
 
 En notis skickas från Lambda via IoT Core i aws till discordserver: Mitt-IoT-aws-Project på kanalen #general :
 (ESP32Larm): https://discord.com/api/webhooks/1580475855665102868/NYfx9JbSY27w9ZrPCPWWy0tyEmFYmWb4VBbhtlKUNzZwMyMHJPxN-1g2HAGvGO1YrHGF
@@ -50,10 +50,11 @@ APP
 🚨 ALARM! Temperaturen är utanför gränsvärdet: 26.5 °C
 
 TODO: obs nu skickas larmet såfort tidsgränsen uppnåtts och temperaturen under den tiden varit för hög eller låg
-vilket innebär att vid uppstart då uppvärmning av boxen tar längre tid många alarm kommer att skickas. En knapp skulle
-för att avaktivera alarmet skulle kunna implemeteras. Dock klarar Discord att ta emot ca 30 meddelanden / minut.   
+vilket innebär att vid uppstart då uppvärmning av boxen tar längre tid kommer flera alarm att skickas. En knapp skulle
+kunna läggas till som kan avaktivera alarmet tillfälligt. Dock klarar ändå Discord att ta emot ca 30 meddelanden / minut.   
 
-Valt alernativ är för näsrvarnde A, men, ToDo skulle vara B och flytta inställning av maxtiden för alarmet till AWS.P
+(Valt alernativ är för närvarade A, men, en förbättring(ToDo) är B och flytta inställning av maxtiden för alarmet till AWS.P
+
 Alternativ	
 A. ESP32 håller koll på tiden lokalt. När avvikelsen (±0,5 °C) varat i X minuter skickar den alarm: true till Shadow.
 skickar då alarm true till shadow reported.
