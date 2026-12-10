@@ -56,7 +56,7 @@ TODO: obs nu skickas larmet såfort tidsgränsen uppnåtts och temperaturen unde
 vilket innebär att vid uppstart då uppvärmning av boxen tar längre tid kommer flera alarm att skickas. En knapp skulle
 kunna läggas till som kan avaktivera alarmet tillfälligt. Dock klarar ändå Discord att ta emot ca 30 meddelanden / minut.   
 
-(Valt alernativ är för närvarade A, men, en förbättring(ToDo) är B och flytta inställning av maxtiden för alarmet till AWS.P
+(Valt alernativ är för närvarade A, men, en förbättring(ToDo) är B att även flytta inställning av maxtiden för (temp över setpoint) innan alarm triggas till Amlify istället för att behöva sätta det i AWS Shadow.
 
 Alternativ	
 A. ESP32 håller koll på tiden lokalt. När avvikelsen (±0,5 °C) varat i X minuter skickar den alarm: true till Shadow.
@@ -65,7 +65,7 @@ IoT Rule triggar Lambda direkt.	Genom att prenumerera på shadow/update/document
 och nuvarande (current) tillstånd i Device Shadow. Regeln kan då trigga när false ändras till true.  Fördel: Inga extra AWS-tjänster behövs. 
 såfort ett meddeland publiceras till shadow/update så kommer IoT Core automatiskt att publicera vidare meddelande på shadow/update/documents. Billigast.
 
-Nackdel: Kräver uppdatering av C++-kod om du vill ändra tidsgränsen. OBS att ett init värde måste skickas vid startup till Shadow som sätter alarm : false
+Nackdel: OBS att ett init värde måste skickas vid startup i firmware till Shadow som sätter alarm : false
 då det annars är NULL. 
 
 B. Flytta logiken till AWS (Mest flexibelt) ESP32 skickar bara rådata (temperatur). En IoT Rule jämför med Shadow och anropar Lambda vid avvikelse. Lambda sparar en tidsstämpel (t.ex. i DynamoDB) och larmar först när tiden gått ut.	Fördel: Lätt att ändra gränser i molnet utan att röra ESP32.
