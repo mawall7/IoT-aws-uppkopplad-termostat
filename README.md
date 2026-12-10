@@ -1,12 +1,30 @@
-Projektet är ESP32 firmware för att relgera temperatur vid en SetTemp (via ett relä) och 
-kommunicera vidare via aws.  Hör ihop med repository https://github.com/mawall7/exempel2_amplify (för visualisering av data i React och 
-styrning av SetTemp) 
+OBS Hör ihop med frontend amplify projektet i repos https://github.com/mawall7/exempel2_amplify (för visualisering av data i React och styrning av SetTemp) 
+
+Projektet är ett embedded/IoT projekt och är en IoT reglerad termostat. AWS används för att här koppla ihop två helt skilda system , hårdvara/ firware (ESP32) och en Amplifyapplikation. AWS-IoTCore fungerar då som MQTT broker och tillståndshanterare medan Lambda fungerar som brygga(API) och tar emot REST kommandon och uppdaterar värden via Shadow.  
+
+Funktioner: 
+
+Temperatur setpoint (SetTemp) kan sättas via en webapplikation (React/Amplify) och termostatens funktionalitet i fimware svarar både då temperaturen är för låg eller för hög, dvs vid en temperatur på 0.5 grader celsius under eller över set point. Då kommer termostaten sätta på eller bryta strömmen för att i sin tur reglera ugnslampans ström via ESP32 I/O pins och temperaturen kan på detta sätt styras via AWS. 
 
 Arkitektur: 
 
 <img width="1344" height="756" alt="share2909115664966156865" src="https://github.com/user-attachments/assets/d97a46fa-60b7-41af-ae26-0d940c480fa2" />
 
-OBS IoT Core via mqtmessages triggar DynamoDb att lagra temp data - genom en Rule som lagrar data med partidion key(device id) och
+Fördelar med arkitekturen : 
+
+AWS kan användas oberoende av uppkoppling av ESP32. Om ESP32 tappar Wi-Fi uppkoppling kan användaren ändå göra ändringar i Amplify-appen. Så fort ESP32:an kopplar upp sig igen läser den av det nya tillståndet och utför kommandot.
+
+Säkerhet: Appen kommunicerar aldrig direkt med ESP32:an. Hårdvaran behöver inga öppna portar mot internet, och appen behöver inte känna till enhetens IP-adress eller certifikat.
+
+Skalbarhet: De använda tjänsterna i AWS är samtliga skalbara. 
+-IoT Core kan hanterar miljarder anslutna enheter och biljoner MQTT-meddelanden om man vill ansluta fler enheter 
+utan att behöva konfigurera någon infrastruktur. 
+-DynamoDb är en NoSQL-databas som hanterar miljontals förfrågningar per sekund och sprider ut datan över flera servrar automatiskt och ger flexibilitet. 
+-AWS Lambda startar automatiskt en ny instans och vid 1 000 samtidiga klick körs 1 000 funktioner parallellt.
+
+DynamoDb
+
+OBS IoT Core via mqtmessages triggar DynamoDb att lagra temp data via en Rule som lagrar data med partidion key(device id) och
 SortKey(TimeStamp). Detsamma gäller Alarm som också skickas via ESP32 firmware när temperaturen överstiger eller understiger setTemp under en tidsgräns för det (timeAllowedUnderTempLimit).
 
 Kommentarer:
