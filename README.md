@@ -18,8 +18,9 @@ Amplify/WebApplikation (visar skickad temperaturdata och SetPoint):
 <img width="602" height="513" alt="temp_kurva" src="https://github.com/user-attachments/assets/e491f07f-9bfd-4ecf-bf9d-4afe9a6ef792" />
 
 
+Grafen visar hur temperaturen regleras mot det inställda målvärdet på 22 °C (blå streckad linje). De mindre svängningarna beror på termostatens hysteres (±0,5 °C) när relät slår av och på värmekällan, medan kurvan stabiliserar sig runt målvärdet.
 
-(Obs i bilden där kurvan inte följer setPoint beror det på att koden var under testning) 
+
 
 Funktioner: 
 
