@@ -58,7 +58,12 @@ hårdvaron när man önskat via en knapp för testning istället för att temper
 
 -Alarm och Pushnotis till discord
  Vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed). ESP32 rapporterar då alarm true till
- till Shadow. Notisen skickas genom en lambda function som triggas genom en Action via en SQL/ IoT Rule. Regeln prenumererar på  topicen shadow/update/documents och regeln kontrollerar i sin tur om Alarm ändrat state från false till true och lambda funktionen triggas då och notis skickas då till en discordserver url på kanalen #general :
+ till Shadow. 
+
+ <img width="494" height="100" alt="high_temp" src="https://github.com/user-attachments/assets/794182cf-d9a9-4628-b220-50de89fefa3f" />
+
+ 
+ Notisen skickas genom en lambda function som triggas genom en Action via en SQL/ IoT Rule. Regeln prenumererar på  topicen shadow/update/documents och regeln kontrollerar i sin tur om Alarm ändrat state från false till true och lambda funktionen triggas då och notis skickas då till en discordserver url på kanalen #general :
  (https://discord.com/api/webhooks/...
    
 <img width="670" height="272" alt="alarmsdiscord" src="https://github.com/user-attachments/assets/6a6ae820-4571-426f-82ad-8bc5d714199c" />
@@ -105,5 +110,8 @@ För att slippa fylla databasen med gammal historik flyttas datan automatiskt ti
 3. Städa databasen (Lambda & TTL): När filen är sparad i S3 raderar funktionen de gamla raderna från databasen
  så att den hålls snabb och billig. Som extra säkerhet finns en automatisk tidsgräns (TTL) på 1 timme i databasen
  som städar bort gammal data ifall flytten någon gång skulle stoppas.
+
+<img width="316" height="353" alt="s3bucketsaved" src="https://github.com/user-attachments/assets/06cb5004-3aac-4fcb-8bf9-9b41f94471f0" />
+
 
 
