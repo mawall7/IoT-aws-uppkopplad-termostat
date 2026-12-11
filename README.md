@@ -12,6 +12,7 @@ Firmware skickar telemetridata:
 
 
 
+
 Amplify/WebApplikation (visar skickad temperaturdata och SetPoint):
 
 <img width="602" height="513" alt="temp_kurva" src="https://github.com/user-attachments/assets/e491f07f-9bfd-4ecf-bf9d-4afe9a6ef792" />
