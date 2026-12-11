@@ -2,6 +2,14 @@ OBS Hör ihop med frontend amplify projektet i repos https://github.com/mawall7/
 
 Projektet är ett embedded/IoT projekt och är en IoT reglerad termostat. AWS används för att här koppla ihop två helt skilda system , hårdvara/ firware (ESP32) och en Amplifyapplikation. AWS-IoTCore fungerar då som MQTT broker och tillståndshanterare medan Lambda fungerar som brygga(API) och tar emot REST kommandon och uppdaterar värden via Shadow.  
 
+Amplify/WebApplikation (visar skickad temperaturdata och SetPoint):
+
+<img width="602" height="513" alt="temp_kurva" src="https://github.com/user-attachments/assets/e491f07f-9bfd-4ecf-bf9d-4afe9a6ef792" />
+
+
+
+(Obs i bilden där kurvan inte följer setPoint beror det på att koden var under testning) 
+
 Funktioner: 
 
 Temperatur setpoint (SetTemp) kan sättas via en webapplikation (React/Amplify) och termostatens funktionalitet i fimware svarar både då temperaturen är för låg eller för hög, dvs vid en temperatur på 0.5 grader celsius under eller över set point. Då kommer termostaten sätta på eller bryta strömmen för att i sin tur reglera ugnslampans ström via ESP32 I/O pins och temperaturen kan på detta sätt styras via AWS. 
