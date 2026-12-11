@@ -38,7 +38,8 @@ utan att behöva konfigurera någon infrastruktur.
 -DynamoDb är en NoSQL-databas som hanterar miljontals förfrågningar per sekund och sprider ut datan över flera servrar automatiskt och ger flexibilitet. 
 -AWS Lambda startar automatiskt en ny instans och vid 1 000 samtidiga klick körs 1 000 funktioner parallellt.
 
-
+knapp:
+En knapp för testning så att temperatur kan skickas när man önskar vid testning. 
 
 DynamoDb
 
@@ -51,8 +52,9 @@ Beskrivning av fördelar med implemetationer av följande.
 
 Vissa förbättringar kan göras: 
 
-Se till så att man även kan skicka och ändra intevall för skickad temp från. I första versionen kan man bara ändra det direkt i aws
- classic shadow state desired. 
+Se till så att man även kan skicka och ändra intervall för skickad temp från. I första versionen kan man bara ändra det direkt i aws classic shadow state desired. Även skulle man kunna implementera så att termostaten kan stängas av och sättas på och sätta intervall för mätning av temperatur , vilket i nuvarande version styrs via shadow. Dock kan även tempereratur skickas från
+hårdvaron när man önskat via en knapp för testning istället för att tempertur skickas enligt interval(Classic Shadow).
+
 
 -Alarm och Pushnotis till discord
  Vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed). ESP32 rapporterar då alarm true till
@@ -91,5 +93,17 @@ Lambda funktionen(pythonkod) uppdaterar då när den triggas Shadow desired för
 TODO: För testning är origin för Lambda funktionen iställd på allow * för Configure cross-origin resource sharing (CORS) 
 Bör bytas ut mot amplify appens URL för att hindra access varifrån som helst!    
 
+S3 bucket:
+Amazon S3 (Simple Storage Service) är en molntjänst för att lagra filer på ett säkert och billigt sätt. Den är enormt skalbar och växer automatiskt i takt med att datamängden ökar – från några få filer till hur mycket sensordata som helst.
+
+Så har jag byggt flödet:
+
+För att slippa fylla databasen med gammal historik flyttas datan automatiskt till S3 i tre steg:
+1. Ta emot och spara (IoT Core & DynamoDB): En IoT-regel tar emot temperaturvärden från enheten och sparar dem i en DynamoDB-databas med en tidsstämpel.
+2. Flytta var 30:e minut (EventBridge & Lambda): En schemalagd funktion (Lambda) vaknar var 30:e minut via EventBridge.
+ Den hämtar all data som är äldre än 30 minuter och sparar ihop den i en samlad .json-fil i S3.
+3. Städa databasen (Lambda & TTL): När filen är sparad i S3 raderar funktionen de gamla raderna från databasen
+ så att den hålls snabb och billig. Som extra säkerhet finns en automatisk tidsgräns (TTL) på 1 timme i databasen
+ som städar bort gammal data ifall flytten någon gång skulle stoppas.
 
 
