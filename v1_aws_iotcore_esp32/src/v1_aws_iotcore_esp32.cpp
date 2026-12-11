@@ -48,7 +48,7 @@ void maintainConnection();
 
 // void sendShadowReported(long interval, long setTemp);
 // void sendShadowReported(long interval = -1, long temperature = -1, long setTemperature, int termostat = -1, int alarm = -1, float tempMargin = -1, long timeAllowedOverTempLimit = -1, long timeAllowedUnderTempLimit = -1);
-void sendShadowReported(long interval = -1, long temperature = -1, long setTemperature = -1, int termostat = -1, int alarm = -1, float tempMargin = -1, long timeAllowedOverTempLimit = -1, long timeAllowedUnderTempLimit = -1);
+void sendShadowReported(long interval = -1, float temperature = -1, long setTemperature = -1, int termostat = -1, int alarm = -1, float tempMargin = -1, long timeAllowedOverTempLimit = -1, long timeAllowedUnderTempLimit = -1);
 
 bool subscribeTopic(const char *topic);
 long sendInterval = 60000; // Default interval (in milliseconds) at which to
@@ -193,7 +193,7 @@ void setShadows(JsonDocument doc)
     {
       timeAllowedOverTempLimit = DEFAULT_TIME_ALLOWED_OVER_TEMPLIMIT;
     }
-    sendShadowReported(-1. - 1, -1, -1, -1, -1, timeAllowedOverTempLimit);
+    sendShadowReported(-1, -1, -1, -1, -1, -1, timeAllowedOverTempLimit);
   }
   else if (timeAllowedOverTempLimit <= 0)
   {
@@ -209,12 +209,12 @@ void setShadows(JsonDocument doc)
     Serial.println(timeAllowedUnderTempLimit);
 
     // Säkerhetskoll om toInt() misslyckas (ger 0)
-    if (timeAllowedUnderTempLimit <= 60000) // todo  MIN_TIME
+    if (timeAllowedUnderTempLimit <= 30000) // todo  MIN_TIME
     {
       timeAllowedUnderTempLimit = DEFAULT_TIME_ALLOWED_UNDER_TEMPLIMIT;
     }
 
-    sendShadowReported(-1, -1, -1, -1, -1, -1, timeAllowedUnderTempLimit);
+    sendShadowReported(-1, -1, -1, -1, -1, -1, -1, timeAllowedUnderTempLimit);
   }
   else if (timeAllowedUnderTempLimit <= 0)
   {
@@ -470,7 +470,7 @@ void messageHandler(String &topic, String &payload)
       {
         timeAllowedOverTempLimit = DEFAULT_TIME_ALLOWED_OVER_TEMPLIMIT;
       }
-      sendShadowReported(-1. - 1, -1, -1, -1, -1, timeAllowedOverTempLimit);
+      sendShadowReported(-1, -1, -1, -1, -1, -1, timeAllowedOverTempLimit);
     }
     else if (timeAllowedOverTempLimit <= 0)
     {
@@ -490,7 +490,7 @@ void messageHandler(String &topic, String &payload)
       {
         timeAllowedUnderTempLimit = DEFAULT_TIME_ALLOWED_OVER_TEMPLIMIT;
       }
-      sendShadowReported(-1, -1, -1, -1, -1, -1, timeAllowedUnderTempLimit);
+      sendShadowReported(-1, -1, -1, -1, -1, -1, -1, timeAllowedUnderTempLimit);
     }
     else if (timeAllowedUnderTempLimit <= 0)
     {
@@ -532,7 +532,7 @@ void messageHandler(String &topic, String &payload)
 
 void sendShadowReported(
     long interval,
-    long temperature,
+    float temperature,
     long setTemperature,
     int termostat,
     int alarm,
@@ -1040,6 +1040,7 @@ void loop()
     else if (millis() - timeAtToLowTemp > timeAllowedUnderTempLimit)
     {
       sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
+      sendShadowReported(-1, data.temperature);
       timeAtToLowTemp = millis();
       alarmSent = true;
     }
@@ -1048,6 +1049,7 @@ void loop()
     {
       digitalWrite(PIN_8, HIGH);
       termostat = true;
+      sendShadowReported(-1, -1, -1, 1);
     }
   }
   else if (data.temperature > (setTemperature + tempMarginal))
@@ -1062,6 +1064,7 @@ void loop()
     else if (millis() - timeAtToHighTemp > timeAllowedOverTempLimit)
     {
       sendShadowReported(-1, -1, -1, -1, 1); // Skicka alarm
+      sendShadowReported(-1, data.temperature);
       timeAtToHighTemp = millis();
       alarmSent = true;
     }
@@ -1070,6 +1073,7 @@ void loop()
     {
       digitalWrite(PIN_8, LOW);
       termostat = false;
+      sendShadowReported(-1, -1, -1, 0);
     }
   }
   else
