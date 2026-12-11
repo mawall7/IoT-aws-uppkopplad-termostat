@@ -61,7 +61,8 @@ När temperaturen har legat konstant över eller under SetTemp under en bestämd
 2. Eftersom dokumentet innehåller både föregående (previous) och aktuellt (current) tillstånd kan SQL-regeln kontrollera när alarm ändras från false till true.
 3. Regeln anropar en Lambda-funktion som skickar en pushnotis via en webhook till kanalen #general i Discord.
 
-<img width="670" height="272" alt="alarmsdiscord" src="https://github.com/user-attachments/assets/6a6ae820-4571-426f-82ad-8bc5d714199c" />
+<img width="789" height="231" alt="tempdiscalarm" src="https://github.com/user-attachments/assets/161301bc-0d05-4ab8-a3c6-34649498f7cc" />
+
 
 ### Arkitekturval för larmhantering
 - Nuvarande lösning (Alternativ A - Logik i ESP32): ESP32:an håller koll på tiden lokalt och skickar alarm: true till Shadow reported när avvikelsen (±0,5 °C) varat i X minuter. Fördelen är att inga extra AWS-tjänster behövs, vilket gör lösningen billigast. Nackdelen är att ett initialvärde (alarm: false) måste skickas vid uppstart i firmware så att värdet inte är NULL i Shadow.
