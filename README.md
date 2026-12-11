@@ -7,7 +7,10 @@ ESP32 Nano, Relä(SRD-05VDC-SL-C), ugnslampa (Osram G9), AC/DC Adapter (12V)
 
 Firmware skickar telemetridata: 
 
+
 <img width="494" height="100" alt="high_temp" src="https://github.com/user-attachments/assets/794182cf-d9a9-4628-b220-50de89fefa3f" />
+
+
 
 Amplify/WebApplikation (visar skickad temperaturdata och SetPoint):
 
@@ -62,6 +65,8 @@ hårdvaron när man önskat via en knapp för testning istället för att temper
 -Alarm och Pushnotis till discord
  Vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed). ESP32 rapporterar då alarm true till
  till Shadow. 
+
+ <img width="427" height="39" alt="esp32reportedsuccessalarm" src="https://github.com/user-attachments/assets/f4d3be85-90f2-42c8-a8fb-1e976de70319" />
 
   
  Notisen skickas genom en lambda function som triggas genom en Action via en SQL/ IoT Rule. Regeln prenumererar på  topicen shadow/update/documents och regeln kontrollerar i sin tur om Alarm ändrat state från false till true och lambda funktionen triggas då och notis skickas då till en discordserver url på kanalen #general :
