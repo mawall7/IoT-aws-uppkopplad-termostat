@@ -59,13 +59,8 @@ Se till så att man även kan skicka och ändra intevall för skickad temp från
  till Shadow. Notisen skickas genom en lambda function som triggas genom en Action via en SQL/ IoT Rule. Regeln prenumererar på  topicen shadow/update/documents och regeln kontrollerar i sin tur om Alarm ändrat state från false till true och lambda funktionen triggas då och notis skickas då till en discordserver url på kanalen #general :
  (https://discord.com/api/webhooks/...
    
+<img width="670" height="272" alt="alarmsdiscord" src="https://github.com/user-attachments/assets/6a6ae820-4571-426f-82ad-8bc5d714199c" />
 
-test gjort i aws: publish via testclient på topic $aws/things/E8F60AC06420/shadow/update -> 
-->Discord #general:
-ESP32Larm
-APP
- — 8:03 AM
-🚨 ALARM! Temperaturen är utanför gränsvärdet: 26.5 °C
 
 TODO: obs nu skickas larmet såfort tidsgränsen uppnåtts och temperaturen under den tiden varit för hög eller låg
 vilket innebär att vid uppstart då uppvärmning av boxen tar längre tid kommer flera alarm att skickas. En knapp skulle
