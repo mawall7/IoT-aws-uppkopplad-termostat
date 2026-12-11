@@ -5,6 +5,9 @@ Projektet är ett embedded/IoT projekt och är en IoT reglerad termostat. AWS an
 Komponenter och Mcu:
 ESP32 Nano, Relä(SRD-05VDC-SL-C), ugnslampa (Osram G9), AC/DC Adapter (12V)
 
+Firmware skickar telemetridata: 
+
+<img width="494" height="100" alt="high_temp" src="https://github.com/user-attachments/assets/794182cf-d9a9-4628-b220-50de89fefa3f" />
 
 Amplify/WebApplikation (visar skickad temperaturdata och SetPoint):
 
@@ -60,9 +63,7 @@ hårdvaron när man önskat via en knapp för testning istället för att temper
  Vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed). ESP32 rapporterar då alarm true till
  till Shadow. 
 
- <img width="494" height="100" alt="high_temp" src="https://github.com/user-attachments/assets/794182cf-d9a9-4628-b220-50de89fefa3f" />
-
- 
+  
  Notisen skickas genom en lambda function som triggas genom en Action via en SQL/ IoT Rule. Regeln prenumererar på  topicen shadow/update/documents och regeln kontrollerar i sin tur om Alarm ändrat state från false till true och lambda funktionen triggas då och notis skickas då till en discordserver url på kanalen #general :
  (https://discord.com/api/webhooks/...
    
