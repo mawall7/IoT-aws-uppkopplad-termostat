@@ -34,6 +34,8 @@ utan att behöva konfigurera någon infrastruktur.
 -DynamoDb är en NoSQL-databas som hanterar miljontals förfrågningar per sekund och sprider ut datan över flera servrar automatiskt och ger flexibilitet. 
 -AWS Lambda startar automatiskt en ny instans och vid 1 000 samtidiga klick körs 1 000 funktioner parallellt.
 
+
+
 DynamoDb
 
 OBS IoT Core via mqtmessages triggar DynamoDb att lagra temp data via en Rule som lagrar data med partidion key(device id) och
@@ -48,10 +50,11 @@ Vissa förbättringar kan göras:
 Se till så att man även kan skicka och ändra intevall för skickad temp från. I första versionen kan man bara ändra det direkt i aws
  classic shadow state desired. 
 
--Alarm och Pushnotis till discord vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed) 
-
-En notis skickas från Lambda via IoT Core i aws till ett discordserver url: Mitt-IoT-aws-Project på kanalen #general :
-(ESP32Larm): https://discord.com/api/webhooks/...
+-Alarm och Pushnotis till discord
+ Vid alarm när temperaturen varit konstant över/under setTemp under en tid (timeAllowed). ESP32 rapporterar då alarm true till
+ till Shadow. Notisen skickas genom en lambda function som triggas genom en Action via en SQL/ IoT Rule. Regeln prenumererar på  topicen shadow/update/documents och regeln kontrollerar i sin tur om Alarm ändrat state från false till true och lambda funktionen triggas då och notis skickas då till en discordserver url på kanalen #general :
+ (https://discord.com/api/webhooks/...
+   
 
 test gjort i aws: publish via testclient på topic $aws/things/E8F60AC06420/shadow/update -> 
 ->Discord #general:
