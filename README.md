@@ -72,5 +72,5 @@ När temperaturen har legat konstant över eller under SetTemp under en bestämd
 - Tillfällig avaktivering av larm vid uppstart: Vid kallstart tar uppvärmningen av lådan längre tid, vilket kan utlösa upprepade larm innan måltemperaturen nåtts. En knapp i appen för att tillfälligt pausa larmet vore en bra förbättring (Discord klarar dock att ta emot cirka 30 meddelanden per minut).
 - Flytta maxtid för larm till Amplify: Möjlighet att ställa in timeAllowed direkt i webbappen istället för i AWS Shadow.
 - Skärpt CORS-policy: Under testning har CORS (Access-Control-Allow-Origin) på Lambda Function URL:en varit inställd på * (allow all). Inför skarp drift bör detta bytas ut mot Amplify-appens egen URL för att förhindra obehöriga anrop.
-
+-till discord kan man också rapportera den aktuella setTemperaturen
 
